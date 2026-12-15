@@ -1,0 +1,42 @@
+# Развёртывание «Контура» на VPS с доменом и HTTPS.
+# Запуск из корня репозитория:
+#   docker compose --env-file .env -f deploy/docker-compose.vps.yml up -d --build
+# В .env должны быть PORTAL_INITIAL_PASSWORD, PORTAL_PUBLIC_ORIGIN=https://ваш-домен,
+# PORTAL_DOMAIN=ваш-домен. На VPS должны быть открыты порты 80 и 443, а DNS A-запись
+# домена должна указывать на IP сервера. Локальный порт 8775 наружу не публикуется.
+
+services:
+  portal:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: kontur-portal:latest
+    restart: unless-stopped
+    environment:
+      PORTAL_BIND_HOST: 0.0.0.0
+      PORTAL_PUBLIC_ORIGIN: ${PORTAL_PUBLIC_ORIGIN:?Укажите https://ваш-домен}
+      PORTAL_INITIAL_PASSWORD: ${PORTAL_INITIAL_PASSWORD:-}
+    volumes:
+      - ../runtime:/app/runtime
+    expose:
+      - "8775"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      portal:
+        condition: service_healthy
+    environment:
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN:?Укажите домен}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

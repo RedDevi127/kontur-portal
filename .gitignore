@@ -1,0 +1,14 @@
+runtime/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+reports/
+screens/
+AGENTS.md
+README.txt
+brief.txt
+API.txt
+Проверки.txt
+Запустить.cmd
