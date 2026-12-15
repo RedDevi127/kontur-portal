@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 STATUSES = {"new": "Новая", "in_progress": "В работе", "done": "Готово"}
 NEXT = {"new": "in_progress", "in_progress": "done"}
 SESSION_SECONDS = 8 * 60 * 60
+PLACEHOLDER_PASSWORDS = {"change-me-training", "CHANGE_ME_BEFORE_FIRST_RUN"}
 ITERATIONS = 600_000
 USERS = [("client-a", "Клиент А", "client"), ("client-b", "Клиент Б", "client"), ("operator", "Оператор", "operator")]
 
@@ -689,6 +690,8 @@ def main():
     if not db.exists():
         initial = os.environ.get("PORTAL_INITIAL_PASSWORD", "")
         if initial:
+            if initial in PLACEHOLDER_PASSWORDS:
+                parser.error("Замените PORTAL_INITIAL_PASSWORD в .env на свой учебный пароль (от 10 символов).")
             try:
                 initialize(db, initial)
             except ValueError as error:

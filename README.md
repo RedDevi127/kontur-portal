@@ -52,7 +52,7 @@ python server.py
 cp .env.example .env
 ```
 
-В `.env` укажите свой учебный пароль от 10 символов в `PORTAL_INITIAL_PASSWORD` (он нужен только при первом запуске, пока нет `runtime/portal.sqlite3`). Затем:
+В `.env` укажите свой учебный пароль от 10 символов в `PORTAL_INITIAL_PASSWORD` (он нужен только при первом запуске, пока нет `runtime/portal.sqlite3`). Плейсхолдер `CHANGE_ME_BEFORE_FIRST_RUN` из примера не подойдёт — сервер попросит его заменить. Затем:
 
 ```bash
 docker compose up -d --build
@@ -139,7 +139,11 @@ git pull
 docker compose --env-file .env -f deploy/docker-compose.vps.yml up -d --build
 ```
 
-Резервная копия данных — файл `runtime/portal.sqlite3` (копировать при остановленном контейнере или после `docker compose stop portal`).
+Резервная копия данных — файл `runtime/portal.sqlite3` (копировать при остановленном контейнере или после `docker compose stop portal`). Каталог `runtime` при первом запуске создаётся контейнером; для эксплуатации полезно заранее создать его на хосте и настроить регулярное резервное копирование.
+
+## Отличия от учебного исходника
+
+Логика портала и интерфейс не менялись. В `server.py` добавлена только поддержка контейнера и публикации: адрес прослушивания (`--host` / `PORTAL_BIND_HOST`), публичный адрес для проверки Host/Origin и флага `Secure` у cookie при HTTPS (`PORTAL_PUBLIC_ORIGIN`), первый запуск без терминала (`PORTAL_INITIAL_PASSWORD`). По умолчанию сервер работает как раньше: `127.0.0.1:8775`, пароль спрашивается в терминале.
 
 ### Timeweb Cloud (App Platform)
 
