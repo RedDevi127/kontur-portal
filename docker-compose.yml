@@ -2,7 +2,6 @@ services:
   portal:
     build: .
     image: kontur-portal:local
-    container_name: kontur-portal
     restart: unless-stopped
     ports:
       - "127.0.0.1:${PORTAL_PORT:-8775}:8775"
