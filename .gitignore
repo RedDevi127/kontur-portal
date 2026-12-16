@@ -6,7 +6,6 @@ __pycache__/
 !.env.example
 reports/
 screens/
-AGENTS.md
 README.txt
 brief.txt
 API.txt
