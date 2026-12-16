@@ -587,7 +587,7 @@ class Handler(BaseHTTPRequestHandler):
                     con.execute("DELETE FROM sessions WHERE token_hash=?", (self.token_hash(),))
                     result, status = {"ok": True}, 200
                 elif method == "GET" and path == "/api/requests":
-                    rows = con.execute("SELECT r.id,r.title,r.status,r.created_at,r.updated_at,u.label AS owner_label FROM requests r JOIN users u ON u.id=r.user_id WHERE (?='operator' OR r.user_id=?) ORDER BY r.updated_at DESC,r.id DESC", (user["role"], user["id"])).fetchall()
+                    rows = con.execute("SELECT r.id,r.title,r.body,r.status,r.created_at,r.updated_at,u.label AS owner_label FROM requests r JOIN users u ON u.id=r.user_id WHERE (?='operator' OR r.user_id=?) ORDER BY r.updated_at DESC,r.id DESC", (user["role"], user["id"])).fetchall()
                     result, status = {"requests": [dict(r) for r in rows]}, 200
                 elif method == "POST" and path == "/api/requests":
                     if user["role"] != "client":

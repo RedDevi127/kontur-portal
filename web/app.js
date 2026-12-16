@@ -151,6 +151,7 @@ function closeCabinet() {
   $('list-state').textContent = '';
   $('users-state').textContent = '';
   $('filter').value = '';
+  $('search').value = '';
   $('create-form').reset();
   $('message-form').reset();
   $('register-form').reset();
@@ -189,10 +190,18 @@ function renderList() {
   const list = $('request-list');
   list.replaceChildren();
   const filter = $('filter').value;
-  const visible = state.requests.filter((item) => !filter || item.status === filter);
+  const rawQuery = $('search').value.trim();
+  const query = rawQuery.toLocaleLowerCase('ru');
+  const visible = state.requests.filter((item) => {
+    if (filter && item.status !== filter) return false;
+    if (!query) return true;
+    return (item.title + ' ' + (item.body || '')).toLocaleLowerCase('ru').includes(query);
+  });
   if (!visible.length) {
     $('list-state').textContent = state.requests.length
-      ? 'С этими условиями ничего не найдено. Выберите другой статус.'
+      ? (query
+        ? 'По запросу «' + rawQuery + '» ничего не найдено. Измените поиск или статус.'
+        : 'С этими условиями ничего не найдено. Выберите другой статус.')
       : 'Здесь пока нет заявок. Создайте первую кнопкой «Новая заявка».';
     return;
   }
@@ -471,6 +480,13 @@ $('message-form').addEventListener('submit', (event) => {
 });
 
 $('filter').addEventListener('change', renderList);
+$('search').addEventListener('input', renderList);
+$('search').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('search').value) {
+    $('search').value = '';
+    renderList();
+  }
+});
 
 $('refresh').addEventListener('click', () => {
   refresh()

@@ -111,6 +111,9 @@
 
     <div class="workspace">
       <aside>
+        <label for="search">Поиск по заявкам</label>
+        <input id="search" type="search" name="search" maxlength="80" placeholder="Слово из темы или описания" autocomplete="off" aria-describedby="search-hint">
+        <span id="search-hint" class="hint">Ищет по теме и описанию, без учёта регистра. Escape очищает поиск.</span>
         <label for="filter">Показать заявки</label>
         <select id="filter">
           <option value="">Все статусы</option>
